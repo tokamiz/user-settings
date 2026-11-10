@@ -13,9 +13,6 @@ class UserSettings extends StatefulWidget {
 }
 
 class _UserSettingsState extends State<UserSettings> {
-  
-
-
   Future<void> _loadValuesFromPreferences() async{
     final enabled = await UserPreferences.getNotificationsEnabled();
     final activity = await UserPreferences.getSelectedActivity();

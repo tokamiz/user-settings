@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:user/preferences/user_preferences.dart';
 class UserName extends StatefulWidget {
   const UserName({super.key});
 
@@ -8,10 +8,24 @@ class UserName extends StatefulWidget {
 }
 
 class _UserNameState extends State<UserName> {
+  Future<void> _loadUserNameFromPreferences() async{
+    final name = await UserPreferences.getUserName();
+    if (!mounted) return;
+    setState(() {
+      nameController.text = name;
+    });
+  }
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final _nameKey = GlobalKey<FormFieldState<String>>();
   TextEditingController nameController = TextEditingController();
   bool _isFormValid = false;
+
+  @override
+  void initState(){
+    super.initState();
+    _loadUserNameFromPreferences();
+  }
 
   bool _checkFormValid() {
     return _nameKey.currentState?.isValid ?? false;
@@ -33,7 +47,7 @@ class _UserNameState extends State<UserName> {
             key: _nameKey,
             controller: nameController,
             decoration: InputDecoration(
-              hintText: 'Max Mustermann',
+              hintText: 'Max Musterman',
               labelText: 'Name',
               border: OutlineInputBorder(
                 borderSide: BorderSide(color: Colors.blueGrey, width: 2),
@@ -55,8 +69,8 @@ class _UserNameState extends State<UserName> {
             onPressed: _isFormValid
                 ? () async {
                     if (_formKey.currentState!.validate()) {
+                      await UserPreferences.setUserName(nameController.text.trim());
                       if (!mounted) return;
-                      _formKey.currentState!.reset();
                       setState(() {
                         _isFormValid = false;
                       });
