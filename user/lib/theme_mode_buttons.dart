@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:user/theme/theme_notifier.dart';
 
 class ThemeModeButtons extends StatelessWidget {
-  const new({super.key});
+  const ThemeModeButtons({super.key});
 
   @override
   Widget build(BuildContext context) {

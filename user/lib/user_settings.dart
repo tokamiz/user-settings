@@ -17,6 +17,8 @@ class _UserSettingsState extends State<UserSettings> {
     final enabled = await UserPreferences.getNotificationsEnabled();
     final activity = await UserPreferences.getSelectedActivity();
     final fontSize = await UserPreferences.getCurrentFontSize();
+    if(!mounted) return;
+
     setState(() {
       notificationsEnabled = enabled;
       selectedActivity = activity;
@@ -93,9 +95,6 @@ class _UserSettingsState extends State<UserSettings> {
                   UserDropdownMenu(
                     menuItems: activities,
                     selectedItem: selectedActivity,
-                    /*onChanged: (String? newValue) => setState(() {
-                      selectedActivity = newValue!;
-                    }),*/
                     onChanged: (String? value) async{
                       setState(() {
                         selectedActivity = value!;

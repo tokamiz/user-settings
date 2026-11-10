@@ -47,7 +47,7 @@ class _UserNameState extends State<UserName> {
             key: _nameKey,
             controller: nameController,
             decoration: InputDecoration(
-              hintText: 'Max Musterman',
+              hintText: 'Max Mustermann',
               labelText: 'Name',
               border: OutlineInputBorder(
                 borderSide: BorderSide(color: Colors.blueGrey, width: 2),

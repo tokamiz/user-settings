@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:user/preferences/user_preferences.dart';
 
-class ThemeNotifier extends ChangeNotifier{
+class ThemeNotifier extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
 
-  void setThemeMode(ThemeMode mode){
+  Future<void> setThemeMode(ThemeMode mode) async {
     themeMode = mode;
     notifyListeners();
+    await UserPreferences.setThemenMode(mode);
   }
 
+  void loadThemeMode() async {
+    themeMode = await UserPreferences.getThemenMode();
+    notifyListeners();
+  }
 }

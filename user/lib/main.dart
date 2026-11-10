@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (_) => ThemeNotifier(),
+      create: (_) => ThemeNotifier()..loadThemeMode(),
       child: const MyApp(),
     ),
   );
@@ -23,7 +23,7 @@ class MyApp extends StatelessWidget {
     return Consumer<ThemeNotifier>(
       builder: (context, notifier, child) {
         return MaterialApp(
-          title: 'Flutter Demo',
+          title: 'User Settings',
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: notifier.themeMode,
@@ -32,10 +32,7 @@ class MyApp extends StatelessWidget {
               child: Container(
                 margin: EdgeInsets.symmetric(vertical: 30, horizontal: 10),
                 width: 600,
-                child: ListView(
-                  children: [ThemeModeButtons(), 
-                  UserSettings()]
-                ),
+                child: ListView(children: [ThemeModeButtons(), UserSettings()]),
               ),
             ),
           ),
