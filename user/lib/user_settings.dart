@@ -16,16 +16,18 @@ class _UserSettingsState extends State<UserSettings> {
   
 
 
-  Future<void> _loadNotificationsEnabled() async{
+  Future<void> _loadValuesFromPreferences() async{
     final enabled = await UserPreferences.getNotificationsEnabled();
+    final activity = await UserPreferences.getSelectedActivity();
+    final fontSize = await UserPreferences.getCurrentFontSize();
     setState(() {
       notificationsEnabled = enabled;
+      selectedActivity = activity;
+      currentFontSize = fontSize;
     });
   }
 
-
-
-  double currentFontSize = 12.0;
+  bool notificationsEnabled = true;
 
   final List<String> activities = [
     'Sport',
@@ -36,12 +38,12 @@ class _UserSettingsState extends State<UserSettings> {
   ];
   String selectedActivity = 'Musik';
 
-  bool notificationsEnabled = true;
+  double currentFontSize = 16.0;
 
   @override
   void initState(){
     super.initState();
-    _loadNotificationsEnabled();
+    _loadValuesFromPreferences();
   }
 
   @override
@@ -57,6 +59,8 @@ class _UserSettingsState extends State<UserSettings> {
               child: Column(
                 children: [
                   Text('Der Wert von Notification: $notificationsEnabled'),
+                  Text('Der Wert von Activity: $selectedActivity'),
+                  Text('Der Wert von FontSize: $currentFontSize'),
                 ],
               ),
             ),
@@ -92,9 +96,15 @@ class _UserSettingsState extends State<UserSettings> {
                   UserDropdownMenu(
                     menuItems: activities,
                     selectedItem: selectedActivity,
-                    onChanged: (String? newValue) => setState(() {
+                    /*onChanged: (String? newValue) => setState(() {
                       selectedActivity = newValue!;
-                    }),
+                    }),*/
+                    onChanged: (String? value) async{
+                      setState(() {
+                        selectedActivity = value!;
+                      });
+                      await UserPreferences.setSelectedActivity(value!);
+                    },
                   ),
                   Divider(thickness: 1),
                   Text('Schriftgröße'),
@@ -103,10 +113,11 @@ class _UserSettingsState extends State<UserSettings> {
                     divisionsSize: 12,
                     minValue: 12,
                     maxValue: 24,
-                    onChanged: (value) {
+                    onChanged: (value) async{
                       setState(() {
                         currentFontSize = value;
                       });
+                      await UserPreferences.setCurrentFontSize(value);
                     },
                   ),
                 ],
