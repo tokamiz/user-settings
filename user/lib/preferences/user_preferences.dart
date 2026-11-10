@@ -58,4 +58,9 @@ class UserPreferences {
     final value = prefs.getString(themeMode);
     return value == null ? ThemeMode.system : ThemeMode.values.byName(value);
   }
+
+  static Future<void> resetAllSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+  }
 }

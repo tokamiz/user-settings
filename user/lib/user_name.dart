@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:user/preferences/user_preferences.dart';
+
 class UserName extends StatefulWidget {
-  const UserName({super.key});
+  const UserName({super.key, required this.onSaved});
+  final ValueChanged<String> onSaved;
 
   @override
   State<UserName> createState() => _UserNameState();
 }
 
 class _UserNameState extends State<UserName> {
-  Future<void> _loadUserNameFromPreferences() async{
+  Future<void> _loadUserNameFromPreferences() async {
     final name = await UserPreferences.getUserName();
     if (!mounted) return;
     setState(() {
@@ -22,7 +24,7 @@ class _UserNameState extends State<UserName> {
   bool _isFormValid = false;
 
   @override
-  void initState(){
+  void initState() {
     super.initState();
     _loadUserNameFromPreferences();
   }
@@ -69,8 +71,10 @@ class _UserNameState extends State<UserName> {
             onPressed: _isFormValid
                 ? () async {
                     if (_formKey.currentState!.validate()) {
-                      await UserPreferences.setUserName(nameController.text.trim());
+                      final name = nameController.text.trim();
+                      await UserPreferences.setUserName(name);
                       if (!mounted) return;
+                      widget.onSaved(name);
                       setState(() {
                         _isFormValid = false;
                       });

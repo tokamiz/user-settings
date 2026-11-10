@@ -10,7 +10,7 @@ class ThemeNotifier extends ChangeNotifier {
     await UserPreferences.setThemenMode(mode);
   }
 
-  void loadThemeMode() async {
+  Future<void> loadThemeMode() async {
     themeMode = await UserPreferences.getThemenMode();
     notifyListeners();
   }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:user/theme/theme_notifier.dart';
 import 'package:user/user_dropdown_menu.dart';
 import 'package:user/user_name.dart';
 import 'package:user/user_slider.dart';
@@ -9,24 +11,26 @@ class UserSettings extends StatefulWidget {
 
   @override
   State<UserSettings> createState() => _UserSettingsState();
-
 }
 
 class _UserSettingsState extends State<UserSettings> {
-  Future<void> _loadValuesFromPreferences() async{
+  Future<void> _loadValuesFromPreferences() async {
     final enabled = await UserPreferences.getNotificationsEnabled();
     final activity = await UserPreferences.getSelectedActivity();
     final fontSize = await UserPreferences.getCurrentFontSize();
-    if(!mounted) return;
+    final name = await UserPreferences.getUserName();
+    if (!mounted) return;
 
     setState(() {
       notificationsEnabled = enabled;
       selectedActivity = activity;
       currentFontSize = fontSize;
+      userName = name;
     });
   }
 
   bool notificationsEnabled = true;
+  int _resetCounter = 0;
 
   final List<String> activities = [
     'Sport',
@@ -39,8 +43,10 @@ class _UserSettingsState extends State<UserSettings> {
 
   double currentFontSize = 16.0;
 
+  String userName = '';
+
   @override
-  void initState(){
+  void initState() {
     super.initState();
     _loadValuesFromPreferences();
   }
@@ -51,15 +57,17 @@ class _UserSettingsState extends State<UserSettings> {
       padding: EdgeInsets.all(16),
       width: 600,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Card(
             child: Padding(
               padding: EdgeInsets.all(16.0),
               child: Column(
                 children: [
-                  Text('Der Wert von Notification: $notificationsEnabled'),
-                  Text('Der Wert von Activity: $selectedActivity'),
-                  Text('Der Wert von FontSize: $currentFontSize'),
+                  Text('Benutzername: ${userName.isNotEmpty ? userName : "bitte den Namen eintragen"}'),
+                  Text('Benachrichtigungen: ${notificationsEnabled ? "aktiviert" : "deaktiviert"}'),
+                  Text('Lieblings-Kategorie: $selectedActivity'),
+                  Text('Gewünschte Schriftgröße: ${currentFontSize.round()}'),
                 ],
               ),
             ),
@@ -70,7 +78,14 @@ class _UserSettingsState extends State<UserSettings> {
               child: Column(
                 spacing: 16,
                 children: [
-                  UserName(),
+                  UserName(
+                    key: ValueKey(_resetCounter),
+                    onSaved: (name) {
+                      setState(() {
+                        userName = name;
+                      });
+                    },
+                  ),
                   Divider(thickness: 1),
                   ListTile(
                     title: Text(
@@ -82,7 +97,7 @@ class _UserSettingsState extends State<UserSettings> {
                     ),
                     trailing: Switch(
                       value: notificationsEnabled,
-                      onChanged: (value) async{
+                      onChanged: (value) async {
                         setState(() {
                           notificationsEnabled = value;
                         });
@@ -95,7 +110,7 @@ class _UserSettingsState extends State<UserSettings> {
                   UserDropdownMenu(
                     menuItems: activities,
                     selectedItem: selectedActivity,
-                    onChanged: (String? value) async{
+                    onChanged: (String? value) async {
                       setState(() {
                         selectedActivity = value!;
                       });
@@ -109,12 +124,34 @@ class _UserSettingsState extends State<UserSettings> {
                     divisionsSize: 12,
                     minValue: 12,
                     maxValue: 24,
-                    onChanged: (value) async{
+                    onChanged: (value) async {
                       setState(() {
                         currentFontSize = value;
                       });
                       await UserPreferences.setCurrentFontSize(value);
                     },
+                  ),
+                  Divider(thickness: 1),
+                  ElevatedButton(
+                    onPressed: () async {
+                      await UserPreferences.resetAllSettings();
+                      await _loadValuesFromPreferences();
+                      if (!context.mounted) return;
+
+                      context.read<ThemeNotifier>().loadThemeMode();
+                      setState(() {
+                        _resetCounter++;
+                      });
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Alle Einstellungen wurden zurückgesetzt.',
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text('Alle Einstellungen zurücksetzen'),
                   ),
                 ],
               ),
